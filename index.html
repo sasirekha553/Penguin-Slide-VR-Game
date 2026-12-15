@@ -3,6 +3,7 @@
 <html>
 <head>
 <title>Penguin Slide VR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
@@ -16,7 +17,7 @@ body{margin:0;overflow:hidden;font-family:Arial}
  left:12px;
  z-index:10;
  color:white;
- font-size:19px;
+ font-size:18px;
  font-weight:bold;
  text-shadow:2px 2px 5px black;
  line-height:1.5;
@@ -26,20 +27,22 @@ body{margin:0;overflow:hidden;font-family:Arial}
 #controls{
  position:fixed;
  bottom:20px;
+ left:0;
  width:100%;
  display:flex;
  justify-content:center;
- gap:20px;
- z-index:10;
+ gap:25px;
+ z-index:20;
 }
 
 #controls button{
+ padding:14px 25px;
+ border:2px solid white;
+ border-radius:12px;
  background:#087eae;
  color:white;
- border:2px solid white;
- padding:15px 25px;
- border-radius:12px;
  font-size:18px;
+ font-weight:bold;
 }
 
 #over{
@@ -56,10 +59,10 @@ body{margin:0;overflow:hidden;font-family:Arial}
 #over h1{color:#ffdb55}
 
 #over button{
- background:#00a6ce;
  padding:15px 30px;
  border:0;
- border-radius:12px;
+ border-radius:10px;
+ background:#00a6ce;
  color:white;
  font-size:20px;
 }
@@ -87,130 +90,128 @@ body{margin:0;overflow:hidden;font-family:Arial}
 </div>
 
 <a-scene
- background="color:#9de7ff"
+ background="color:#9deaff"
  renderer="antialias:true"
  vr-mode-ui="enabled:true"
  webxr="optionalFeatures: local-floor">
 
-<a-light type="ambient" intensity="1.3"></a-light>
+ <a-light type="ambient" intensity="1.4"></a-light>
+ <a-light type="directional" position="-5 10 5" intensity="1.5"></a-light>
 
-<a-light type="directional"
- position="-5 10 5" intensity="1.5"></a-light>
+ <a-sky color="#9deaff"></a-sky>
 
-<a-sky color="#a4eaff"></a-sky>
-
-<a-sphere position="-8 12 -25"
+ <a-sphere position="-8 12 -25"
  radius="2.5" color="#fff2a6"></a-sphere>
 
-<!-- WORLD -->
+ <a-entity id="road"></a-entity>
+ <a-entity id="trees"></a-entity>
+ <a-entity id="objects"></a-entity>
 
-<a-entity id="road"></a-entity>
-<a-entity id="trees"></a-entity>
-<a-entity id="objects"></a-entity>
+ <!-- PENGUIN -->
+ <a-entity id="penguin" position="0 0 0">
 
-<!-- PENGUIN -->
+  <a-sphere position="0 0.8 0"
+   radius="0.55" color="#202a38"></a-sphere>
 
-<a-entity id="penguin" position="0 0 0">
+  <a-sphere position="0 0.85 -0.36"
+   radius="0.38" color="white"></a-sphere>
 
- <a-sphere position="0 0.8 0"
- radius="0.55" color="#202a38"></a-sphere>
+  <a-sphere position="0 1.4 -0.05"
+   radius="0.36" color="#202a38"></a-sphere>
 
- <a-sphere position="0 0.85 -0.36"
- radius="0.38" color="white"></a-sphere>
+  <a-sphere position="0 1.37 -0.3"
+   radius="0.26" color="white"></a-sphere>
 
- <a-sphere position="0 1.4 -0.05"
- radius="0.36" color="#202a38"></a-sphere>
+  <a-cone position="0 1.35 -0.58"
+   radius-bottom="0.14"
+   radius-top="0"
+   height="0.3"
+   rotation="90 0 0"
+   color="orange"></a-cone>
 
- <a-sphere position="0 1.37 -0.3"
- radius="0.26" color="white"></a-sphere>
+  <a-sphere position="-0.13 1.43 -0.51"
+   radius="0.055" color="black"></a-sphere>
 
- <a-cone position="0 1.35 -0.58"
- radius-bottom="0.14"
- radius-top="0"
- height="0.3"
- rotation="90 0 0"
- color="orange"></a-cone>
+  <a-sphere position="0.13 1.43 -0.51"
+   radius="0.055" color="black"></a-sphere>
 
- <a-sphere position="-0.13 1.43 -0.51"
- radius="0.055" color="black"></a-sphere>
+  <a-sphere position="-0.25 0.3 -0.15"
+   radius="0.2"
+   scale="1 0.4 1.4"
+   color="orange"></a-sphere>
 
- <a-sphere position="0.13 1.43 -0.51"
- radius="0.055" color="black"></a-sphere>
+  <a-sphere position="0.25 0.3 -0.15"
+   radius="0.2"
+   scale="1 0.4 1.4"
+   color="orange"></a-sphere>
 
- <a-sphere position="-0.25 0.3 -0.15"
- radius="0.2" scale="1 0.4 1.4"
- color="orange"></a-sphere>
-
- <a-sphere position="0.25 0.3 -0.15"
- radius="0.2" scale="1 0.4 1.4"
- color="orange"></a-sphere>
-
-</a-entity>
-
-<!-- CAMERA -->
-
-<a-entity id="cameraRig">
-
- <a-camera
-  position="0 2.6 7"
-  camera="fov:85"
-  look-controls="enabled:true"
-  wasd-controls="enabled:false">
-
-  <a-entity
-   cursor="fuse:false"
-   raycaster="objects:.clickable;far:5"
-   position="0 0 -1">
-  </a-entity>
-
-  <a-entity
-   id="leftVR"
-   class="clickable"
-   position="-0.85 -0.65 -2"
-   geometry="primitive:plane;width:0.8;height:0.35"
-   material="color:#087eae;shader:flat"
-   text="value:LEFT;align:center;baseline:center;color:white;width:3">
-  </a-entity>
-
-  <a-entity
-   id="rightVR"
-   class="clickable"
-   position="0.85 -0.65 -2"
-   geometry="primitive:plane;width:0.8;height:0.35"
-   material="color:#087eae;shader:flat"
-   text="value:RIGHT;align:center;baseline:center;color:white;width:3">
-  </a-entity>
-
- </a-camera>
-
- <a-entity
-  id="leftController"
-  laser-controls="hand:left"
-  raycaster="objects:.clickable;far:10"
-  line="color:#00ffff">
  </a-entity>
 
- <a-entity
-  id="rightController"
-  laser-controls="hand:right"
-  raycaster="objects:.clickable;far:10"
-  line="color:#00ffff">
- </a-entity>
+ <!-- CAMERA RIG -->
+ <a-entity id="cameraRig">
 
-</a-entity>
+  <a-camera
+   id="mainCamera"
+   position="0 2.6 7"
+   camera="fov:65"
+   look-controls="enabled:true"
+   wasd-controls="enabled:false">
+
+   <a-entity
+    cursor="fuse:false"
+    raycaster="objects:.clickable;far:10"
+    position="0 0 -1">
+   </a-entity>
+
+   <a-entity
+    id="leftVR"
+    class="clickable"
+    position="-0.85 -0.65 -2"
+    geometry="primitive:plane;width:0.8;height:0.35"
+    material="color:#087eae;shader:flat"
+    text="value:LEFT;align:center;baseline:center;color:white;width:3">
+   </a-entity>
+
+   <a-entity
+    id="rightVR"
+    class="clickable"
+    position="0.85 -0.65 -2"
+    geometry="primitive:plane;width:0.8;height:0.35"
+    material="color:#087eae;shader:flat"
+    text="value:RIGHT;align:center;baseline:center;color:white;width:3">
+   </a-entity>
+
+  </a-camera>
+
+  <a-entity
+   id="leftController"
+   laser-controls="hand:left"
+   raycaster="objects:.clickable;far:10"
+   line="color:#00ffff">
+  </a-entity>
+
+  <a-entity
+   id="rightController"
+   laser-controls="hand:right"
+   raycaster="objects:.clickable;far:10"
+   line="color:#00ffff">
+  </a-entity>
+
+ </a-entity>
 
 </a-scene>
 
 <script>
 
-// =====================================
-// VARIABLES
-// =====================================
+// =================================
+// GAME VARIABLES
+// =================================
 
 const penguin=document.querySelector("#penguin");
 const road=document.querySelector("#road");
 const trees=document.querySelector("#trees");
 const objects=document.querySelector("#objects");
+const cameraRig=document.querySelector("#cameraRig");
 
 let lane=1;
 let score=0;
@@ -219,6 +220,7 @@ let distance=0;
 let speed=0.12;
 const maxSpeed=0.32;
 
+let playerZ=0;
 let gameOver=false;
 let lastTime=0;
 let joystickLock=0;
@@ -229,9 +231,9 @@ let roadSegments=[];
 let scenery=[];
 let items=[];
 
-// =====================================
+// =================================
 // CONTROLS
-// =====================================
+// =================================
 
 function changeLane(dir){
 
@@ -247,7 +249,6 @@ document.addEventListener("keydown",e=>{
 
  if(e.key==="ArrowRight" || e.key.toLowerCase()==="d")
  changeLane(1);
-
 });
 
 document.querySelector("#leftVR").addEventListener("click",()=>{
@@ -258,16 +259,13 @@ document.querySelector("#rightVR").addEventListener("click",()=>{
  changeLane(1);
 });
 
-// =====================================
-// VR JOYSTICK
-// =====================================
+// VR thumbstick
 
 function joystick(e){
 
  if(gameOver)return;
 
  const axis=e.detail && e.detail.axis;
-
  if(!axis)return;
 
  const x=axis[2] || axis[0] || 0;
@@ -285,9 +283,9 @@ document.querySelector("#leftController")
 document.querySelector("#rightController")
 .addEventListener("thumbstickmoved",joystick);
 
-// =====================================
-// ROAD GENERATION
-// =====================================
+// =================================
+// ROAD CREATION
+// =================================
 
 for(let i=0;i<15;i++){
 
@@ -295,6 +293,7 @@ for(let i=0;i<15;i++){
 
  let segment=document.createElement("a-entity");
 
+ // Snow ground
  let ground=document.createElement("a-box");
 
  ground.setAttribute("position",`0 -0.5 ${z}`);
@@ -305,27 +304,43 @@ for(let i=0;i<15;i++){
 
  segment.appendChild(ground);
 
+ // Ice road
  let track=document.createElement("a-box");
 
  track.setAttribute("position",`0 -0.12 ${z}`);
  track.setAttribute("width","8");
  track.setAttribute("height","0.15");
  track.setAttribute("depth","10");
- track.setAttribute("color","#8de4f5");
+ track.setAttribute("color","#80dff5");
 
  segment.appendChild(track);
 
+ // Lane markers
  for(let x of [-1.15,1.15]){
 
   let line=document.createElement("a-box");
 
   line.setAttribute("position",`${x} -0.02 ${z}`);
-  line.setAttribute("width","0.07");
+  line.setAttribute("width","0.08");
   line.setAttribute("height","0.05");
-  line.setAttribute("depth","10");
+  line.setAttribute("depth","3");
   line.setAttribute("color","white");
 
   segment.appendChild(line);
+ }
+
+ // Repeated snow markings for visible movement
+ for(let j=0;j<4;j++){
+
+  let mark=document.createElement("a-box");
+
+  mark.setAttribute("position",`0 0.01 ${z-4+j*2}`);
+  mark.setAttribute("width","0.12");
+  mark.setAttribute("height","0.04");
+  mark.setAttribute("depth","0.7");
+  mark.setAttribute("color","#ffffff");
+
+  segment.appendChild(mark);
  }
 
  road.appendChild(segment);
@@ -333,9 +348,9 @@ for(let i=0;i<15;i++){
  roadSegments.push({el:segment,z:z});
 }
 
-// =====================================
-// TREES
-// =====================================
+// =================================
+// TREE CREATION
+// =================================
 
 for(let i=0;i<50;i++){
 
@@ -373,9 +388,9 @@ for(let i=0;i<50;i++){
  }
 }
 
-// =====================================
-// CREATE FISH AND ICE
-// =====================================
+// =================================
+// FISH AND ICE CREATION
+// =================================
 
 function createItem(type,z){
 
@@ -442,9 +457,7 @@ function createItem(type,z){
  });
 }
 
-// =====================================
-// INITIAL OBJECTS
-// =====================================
+// Initial objects
 
 for(let i=0;i<35;i++){
 
@@ -453,9 +466,9 @@ for(let i=0;i<35;i++){
  createItem(type,-20-i*6);
 }
 
-// =====================================
+// =================================
 // GAME OVER
-// =====================================
+// =================================
 
 function endGame(){
 
@@ -469,9 +482,9 @@ function endGame(){
  document.querySelector("#over").style.display="block";
 }
 
-// =====================================
+// =================================
 // MAIN GAME LOOP
-// =====================================
+// =================================
 
 function update(time){
 
@@ -480,45 +493,48 @@ function update(time){
  if(!lastTime)lastTime=time;
 
  let delta=Math.min((time-lastTime)/16.67,2);
-
  lastTime=time;
 
- // PENGUIN SIDE MOVEMENT
+ // PLAYER FORWARD MOVEMENT
+ playerZ-=speed*delta;
 
+ // Penguin position
  let p=penguin.getAttribute("position");
 
  p.x+=(lanes[lane]-p.x)*0.15*delta;
+ p.z=playerZ;
 
  penguin.setAttribute("position",p);
 
- // ROAD MOVEMENT
+ // Camera follows penguin
+ cameraRig.object3D.position.z=playerZ+7;
+ cameraRig.object3D.position.x=p.x*0.25;
 
+ // ROAD MOVEMENT
  roadSegments.forEach(segment=>{
 
   segment.z+=speed*delta;
 
-  if(segment.z>10){
+  if(segment.z>playerZ+10){
    segment.z-=150;
   }
 
   segment.el.object3D.position.z=segment.z;
  });
 
- // TREE MOVEMENT
-
+ // TREES MOVEMENT
  scenery.forEach(tree=>{
 
   tree.z+=speed*delta;
 
-  if(tree.z>12){
-   tree.z=-230-Math.random()*20;
+  if(tree.z>playerZ+12){
+   tree.z=playerZ-230-Math.random()*20;
   }
 
   tree.el.object3D.position.z=tree.z;
  });
 
  // FISH AND ICE MOVEMENT
-
  items.forEach(item=>{
 
   item.z+=speed*delta;
@@ -529,9 +545,8 @@ function update(time){
    item.el.object3D.rotation.y+=0.035*delta;
   }
 
-  // COLLISION
-
-  let closeZ=Math.abs(item.z)<1.2;
+  // Collision detection
+  let closeZ=Math.abs(item.z-playerZ)<1.2;
   let closeX=Math.abs(item.x-p.x)<1.25;
 
   if(closeZ && closeX && !item.collected){
@@ -544,7 +559,7 @@ function update(time){
 
     document.querySelector("#score").innerText=score;
 
-    item.z=100;
+    item.z=playerZ+100;
 
    }else{
 
@@ -552,11 +567,10 @@ function update(time){
    }
   }
 
-  // RECYCLE
+  // Recycle objects
+  if(item.z>playerZ+12){
 
-  if(item.z>12){
-
-   item.z=-70-Math.random()*35;
+   item.z=playerZ-70-Math.random()*35;
 
    item.x=lanes[Math.floor(Math.random()*3)];
 
@@ -571,21 +585,18 @@ function update(time){
  });
 
  // DISTANCE
-
  distance+=speed*delta;
 
  document.querySelector("#distance").innerText=
  Math.floor(distance);
 
  // SPEED INCREASE
-
  speed=Math.min(
   maxSpeed,
   0.12+distance/1800
  );
 
  // LEVEL
-
  let level=Math.min(
   5,
   Math.floor(distance/100)+1
@@ -598,13 +609,12 @@ function update(time){
  }
 }
 
-// =====================================
-// START
-// =====================================
+// =================================
+// START GAME
+// =================================
 
 requestAnimationFrame(update);
 
 </script>
-
 </body>
 </html>
