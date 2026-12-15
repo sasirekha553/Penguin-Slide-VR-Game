@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Penguin Slide VR</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;overflow:hidden}
+
+#ui{
+ position:fixed;
+ top:15px;
+ left:15px;
+ color:white;
+ font-size:22px;
+ font-weight:bold;
+ z-index:10;
+ text-shadow:2px 2px 5px black;
+ line-height:1.5;
+ pointer-events:none;
+}
+
+#controls{
+ position:fixed;
+ bottom:25px;
+ left:0;
+ width:100%;
+ display:flex;
+ justify-content:center;
+ gap:25px;
+ z-index:15;
+}
+
+button{
+ padding:18px 32px;
+ border:2px solid white;
+ border-radius:15px;
+ background:#087eae;
+ color:white;
+ font-size:20px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+#over{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#001b2ddd;
+ color:white;
+ z-index:20;
+ text-align:center;
+ padding-top:30vh;
+}
+
+#over h1{
+ font-size:40px;
+ color:#ffdb55;
+}
+
+#over button{background:#00a6ce}
+
+</style>
+</head>
+
+<body>
+
+<!-- SCORE BOARD -->
+
+<div id="ui">
+ <div>🐧 PENGUIN SLIDE</div>
+ <div>🐟 Fish: <span id="score">0</span></div>
+ <div>📏 Distance: <span id="distance">0</span> m</div>
+ <div>🏆 Level: <span id="level">1</span></div>
+</div>
+
+<!-- CONTROLS -->
+
+<div id="controls">
+ <button onclick="changeLane(-1)">⬅ LEFT</button>
+ <button onclick="changeLane(1)">RIGHT ➡</button>
+</div>
+
+<!-- GAME OVER -->
+
+<div id="over">
+ <h1>GAME OVER!</h1>
+ <h2 id="result"></h2>
+ <button onclick="location.reload()">RESTART ↻</button>
+</div>
+
+<!-- 3D SCENE -->
+
+<a-scene
+ background="color:#9de7ff"
+ renderer="antialias:true">
+
+<a-light type="ambient" intensity="1.2"></a-light>
+
+<a-light type="directional"
+ position="-5 10 5" intensity="1.5"></a-light>
+
+<!-- SKY -->
+
+<a-sky color="#a4eaff"></a-sky>
+
+<!-- SUN -->
+
+<a-sphere position="-8 12 -25"
+ radius="2.5" color="#fff2a6"></a-sphere>
+
+<!-- SNOW GROUND -->
+
+<a-box position="0 -0.5 -50"
+ width="18" height="0.6"
+ depth="150" color="#e9fcff"></a-box>
+
+<!-- ICE TRACK -->
+
+<a-box position="0 -0.12 -50"
+ width="8" height="0.15"
+ depth="150" color="#8de4f5"></a-box>
+
+<!-- TRACK LINES -->
+
+<a-box position="-1.15 -0.02 -50"
+ width="0.07" height="0.05"
+ depth="150" color="white"></a-box>
+
+<a-box position="1.15 -0.02 -50"
+ width="0.07" height="0.05"
+ depth="150" color="white"></a-box>
+
+<!-- SNOW SIDE -->
+
+<a-box position="-5 0 -50"
+ width="1.5" height="0.4"
+ depth="150" color="white"></a-box>
+
+<a-box position="5 0 -50"
+ width="1.5" height="0.4"
+ depth="150" color="white"></a-box>
+
+<!-- TREES -->
+
+<a-entity id="trees"></a-entity>
+
+<!-- PENGUIN -->
+
+<a-entity id="penguin" position="0 0 2">
+
+ <!-- BODY -->
+ <a-sphere position="0 0.8 0"
+ radius="0.55" color="#202a38"></a-sphere>
+
+ <!-- WHITE BELLY -->
+ <a-sphere position="0 0.85 -0.36"
+ radius="0.38" color="white"></a-sphere>
+
+ <!-- HEAD -->
+ <a-sphere position="0 1.4 -0.05"
+ radius="0.36" color="#202a38"></a-sphere>
+
+ <!-- FACE -->
+ <a-sphere position="0 1.37 -0.3"
+ radius="0.26" color="white"></a-sphere>
+
+ <!-- BEAK -->
+ <a-cone position="0 1.35 -0.58"
+ radius-bottom="0.14"
+ radius-top="0"
+ height="0.3"
+ rotation="90 0 0"
+ color="orange"></a-cone>
+
+ <!-- EYES -->
+ <a-sphere position="-0.13 1.43 -0.51"
+ radius="0.055" color="black"></a-sphere>
+
+ <a-sphere position="0.13 1.43 -0.51"
+ radius="0.055" color="black"></a-sphere>
+
+ <!-- FEET -->
+ <a-sphere position="-0.25 0.3 -0.15"
+ radius="0.2" scale="1 0.4 1.4"
+ color="orange"></a-sphere>
+
+ <a-sphere position="0.25 0.3 -0.15"
+ radius="0.2" scale="1 0.4 1.4"
+ color="orange"></a-sphere>
+
+ <!-- CAMERA -->
+ <a-camera
+  id="cam"
+  position="0 4.2 9"
+  rotation="-18 0 0"
+  look-controls="enabled:true">
+ </a-camera>
+
+</a-entity>
+
+<!-- OBJECTS -->
+
+<a-entity id="objects"></a-entity>
+
+</a-scene>
+
+<script>
+
+// ===================================
+// VARIABLES
+// ===================================
+
+const penguin=document.querySelector("#penguin");
+const objects=document.querySelector("#objects");
+
+let lane=1;
+let score=0;
+let distance=0;
+
+// INITIAL SPEED - SLOW
+let speed=0.055;
+
+// MAXIMUM SPEED
+const maxSpeed=0.15;
+
+let gameOver=false;
+
+const lanes=[-2.3,0,2.3];
+
+let items=[];
+
+// ===================================
+// CREATE TREES
+// ===================================
+
+const trees=document.querySelector("#trees");
+
+for(let i=0;i<25;i++){
+
+ let z=-i*5;
+
+ for(let side of [-1,1]){
+
+  let x=side*(5.5+Math.random()*1.5);
+
+  let trunk=document.createElement("a-cylinder");
+
+  trunk.setAttribute("position",`${x} 0.8 ${z}`);
+  trunk.setAttribute("radius","0.25");
+  trunk.setAttribute("height","1.6");
+  trunk.setAttribute("color","#80502b");
+
+  trees.appendChild(trunk);
+
+  let leaves=document.createElement("a-cone");
+
+  leaves.setAttribute("position",`${x} 2.2 ${z}`);
+  leaves.setAttribute("radius-bottom","1.1");
+  leaves.setAttribute("radius-top","0");
+  leaves.setAttribute("height","2.3");
+  leaves.setAttribute("color","#65b7a3");
+
+  trees.appendChild(leaves);
+
+ }
+
+}
+
+// ===================================
+// CHANGE LANE
+// ===================================
+
+function changeLane(dir){
+
+ if(gameOver)return;
+
+ lane=Math.max(0,Math.min(2,lane+dir));
+
+}
+
+// ===================================
+// KEYBOARD
+// ===================================
+
+document.addEventListener("keydown",e=>{
+
+ if(e.key==="ArrowLeft" || e.key.toLowerCase()==="a"){
+  changeLane(-1);
+ }
+
+ if(e.key==="ArrowRight" || e.key.toLowerCase()==="d"){
+  changeLane(1);
+ }
+
+});
+
+// ===================================
+// CREATE BIG OBJECTS
+// ===================================
+
+function createItem(type,z){
+
+ let x=lanes[Math.floor(Math.random()*3)];
+
+ let el=document.createElement("a-entity");
+
+ if(type==="fish"){
+
+  // BIG GOLDEN FISH
+
+  let body=document.createElement("a-sphere");
+
+  body.setAttribute("radius","0.45");
+  body.setAttribute("scale","1.5 0.85 0.8");
+  body.setAttribute("color","#ffb400");
+
+  el.appendChild(body);
+
+  let tail=document.createElement("a-cone");
+
+  tail.setAttribute("position","0.75 0 0");
+  tail.setAttribute("rotation","0 0 -90");
+  tail.setAttribute("radius-bottom","0.3");
+  tail.setAttribute("radius-top","0");
+  tail.setAttribute("height","0.55");
+  tail.setAttribute("color","#ffb400");
+
+  el.appendChild(tail);
+
+  let eye=document.createElement("a-sphere");
+
+  eye.setAttribute("position","-0.35 0.12 -0.25");
+  eye.setAttribute("radius","0.07");
+  eye.setAttribute("color","black");
+
+  el.appendChild(eye);
+
+  el.setAttribute("position",`${x} 1.1 ${z}`);
+
+ }else{
+
+  // BIG ICE BLOCK
+
+  let ice=document.createElement("a-box");
+
+  ice.setAttribute("width","1.65");
+  ice.setAttribute("height","1.7");
+  ice.setAttribute("depth","1.4");
+  ice.setAttribute("color","#31bde5");
+
+  ice.setAttribute("material",
+   "roughness:0.2; metalness:0.1");
+
+  el.appendChild(ice);
+
+  el.setAttribute("position",`${x} 0.85 ${z}`);
+
+ }
+
+ objects.appendChild(el);
+
+ items.push({
+  el:el,
+  type:type,
+  x:x,
+  z:z
+ });
+
+}
+
+// ===================================
+// GENERATE OBJECTS
+// ===================================
+
+for(let i=0;i<35;i++){
+
+ let type=Math.random()<0.65?"fish":"ice";
+
+ createItem(type,-8-i*3.5);
+
+}
+
+// ===================================
+// GAME OVER
+// ===================================
+
+function endGame(){
+
+ if(gameOver)return;
+
+ gameOver=true;
+
+ document.querySelector("#result").innerText=
+ "Fish: "+score+" | Distance: "+Math.floor(distance)+" m";
+
+ document.querySelector("#over").style.display="block";
+
+}
+
+// ===================================
+// GAME LOOP
+// ===================================
+
+function update(){
+
+ if(gameOver)return;
+
+ let p=penguin.getAttribute("position");
+
+ // FORWARD MOVEMENT
+
+ p.z-=speed;
+
+ // LEFT RIGHT MOVEMENT
+
+ p.x+=(lanes[lane]-p.x)*0.15;
+
+ penguin.setAttribute("position",p);
+
+ // DISTANCE
+
+ distance+=speed;
+
+ document.querySelector("#distance").innerText=
+ Math.floor(distance);
+
+ // GRADUAL SPEED INCREASE
+
+ speed=Math.min(
+  maxSpeed,
+  0.055+distance/2600
+ );
+
+ // LEVEL
+
+ let level=Math.min(5,Math.floor(distance/100)+1);
+
+ document.querySelector("#level").innerText=level;
+
+ // ===================================
+ // OBJECT MOVEMENT AND COLLISION
+ // ===================================
+
+ items.forEach(item=>{
+
+  // OBJECTS COME TOWARDS PLAYER
+
+  item.z+=speed;
+
+  item.el.setAttribute(
+   "position",
+   `${item.x} ${item.type==="fish"?1.1:0.85} ${item.z}`
+  );
+
+  // ROTATE FISH
+
+  if(item.type==="fish"){
+
+   let r=item.el.getAttribute("rotation")||{x:0,y:0,z:0};
+
+   item.el.setAttribute("rotation",{
+    x:0,
+    y:r.y+2,
+    z:0
+   });
+
+  }
+
+  // COLLISION
+
+  let closeZ=Math.abs(item.z-p.z)<1.25;
+  let closeX=Math.abs(item.x-p.x)<1.25;
+
+  if(closeZ && closeX){
+
+   if(item.type==="fish"){
+
+    score++;
+
+    document.querySelector("#score").innerText=score;
+
+    // HIDE COLLECTED FISH
+
+    item.z=100;
+
+   }else{
+
+    endGame();
+
+   }
+
+  }
+
+  // RECYCLE OBJECTS
+
+  if(item.z>p.z+12){
+
+   item.z=p.z-55-Math.random()*15;
+
+   item.x=lanes[Math.floor(Math.random()*3)];
+
+   item.el.setAttribute("position",
+   `${item.x} ${item.type==="fish"?1.1:0.85} ${item.z}`);
+
+  }
+
+ });
+
+ requestAnimationFrame(update);
+
+}
+
+// ===================================
+// START GAME
+// ===================================
+
+update();
+
+</script>
+
+</body>
+</html>
